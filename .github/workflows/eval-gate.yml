@@ -1,0 +1,90 @@
+name: RAG Quality Gate
+
+on:
+  pull_request:
+    branches: [main, master]
+  push:
+    branches: [main, master]
+
+jobs:
+  rag-eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Ingest documents & run evaluation
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          python scripts/run_eval.py --ingest --retriever hybrid --output eval_results.json
+        continue-on-error: false
+
+      - name: Upload eval results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rag-eval-results
+          path: eval_results.json
+
+      - name: Comment PR with results
+        if: github.event_name == 'pull_request' && always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            let body = '## RAG Quality Gate\n\n';
+            try {
+              const results = JSON.parse(fs.readFileSync('eval_results.json', 'utf8'));
+              const status = results.passed ? '✅ PASSED' : '❌ FAILED';
+              body += `**Status:** ${status}\n\n`;
+              body += '**Metrics:**\n```json\n' + JSON.stringify(results.aggregate_metrics, null, 2) + '\n```\n';
+              if (!results.passed) {
+                body += '\n**Failures:**\n';
+                for (const f of (results.gate_result.failures || [])) {
+                  body += `- ${f}\n`;
+                }
+              }
+            } catch (e) {
+              body += '⚠️ Could not read eval results.';
+            }
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: body
+            });
+
+  compare-retrievers:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    needs: rag-eval
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Compare retrievers and models
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: python scripts/run_eval.py --ingest --compare

@@ -1,0 +1,37 @@
+gates:
+  faithfulness:
+    min: 0.75
+    weight: 0.25
+  answer_relevance:
+    min: 0.70
+    weight: 0.20
+  retrieval_hit_rate:
+    min: 0.80
+    weight: 0.20
+  citation_correctness:
+    min: 0.85
+    weight: 0.15
+  policy_compliance:
+    min: 0.90
+    weight: 0.10
+  latency_p95_ms:
+    max: 3000
+    weight: 0.05
+  cost_per_query_usd:
+    max: 0.05
+    weight: 0.05
+
+regression_tolerance: 0.05
+
+retrievers:
+  - bm25
+  - vector
+  - hybrid
+
+models:
+  - provider: openai
+    model: gpt-4o-mini
+  - provider: anthropic
+    model: claude-3-5-haiku-20241022
+  - provider: ollama
+    model: llama3.2

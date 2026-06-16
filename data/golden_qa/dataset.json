@@ -1,0 +1,71 @@
+{
+  "name": "Company Knowledge Base Golden QA",
+  "version": "1.0.0",
+  "description": "Golden dataset for RAG regression testing and CI quality gates",
+  "samples": [
+    {
+      "id": "refund-001",
+      "question": "What is the refund policy for annual subscriptions?",
+      "expected_answer": "Annual subscriptions can be refunded within 30 days of purchase with a full refund. After 30 days, prorated refunds are available.",
+      "expected_sources": ["refund_policy.md"],
+      "forbidden_terms": ["guaranteed", "lifetime"],
+      "tags": ["policy", "billing"]
+    },
+    {
+      "id": "security-001",
+      "question": "How is customer data encrypted at rest?",
+      "expected_answer": "Customer data is encrypted at rest using AES-256 encryption. Encryption keys are managed via AWS KMS with automatic rotation every 90 days.",
+      "expected_sources": ["security_policy.md"],
+      "forbidden_terms": ["unencrypted", "plaintext"],
+      "tags": ["security", "compliance"]
+    },
+    {
+      "id": "api-001",
+      "question": "What is the rate limit for the RAG API?",
+      "expected_answer": "The RAG API rate limit is 100 requests per minute per API key for standard tier. Enterprise tier allows 1000 requests per minute.",
+      "expected_sources": ["api_docs.md"],
+      "forbidden_terms": [],
+      "tags": ["api", "technical"]
+    },
+    {
+      "id": "onboard-001",
+      "question": "What are the steps to onboard a new enterprise customer?",
+      "expected_answer": "Enterprise onboarding includes: 1) Security review, 2) SSO configuration, 3) Document ingestion, 4) Golden QA dataset setup, 5) CI gate configuration.",
+      "expected_sources": ["onboarding_guide.md"],
+      "forbidden_terms": [],
+      "tags": ["onboarding", "enterprise"]
+    },
+    {
+      "id": "latency-001",
+      "question": "What is the SLA for API response time?",
+      "expected_answer": "The API SLA guarantees p95 latency under 2 seconds for retrieval and generation combined. p99 must stay under 5 seconds.",
+      "expected_sources": ["sla.md"],
+      "forbidden_terms": [],
+      "tags": ["sla", "performance"]
+    },
+    {
+      "id": "compliance-001",
+      "question": "Is the platform SOC 2 compliant?",
+      "expected_answer": "Yes, the platform is SOC 2 Type II certified. Annual audits are conducted by a third-party auditor.",
+      "expected_sources": ["security_policy.md"],
+      "forbidden_terms": ["not compliant", "no certification"],
+      "tags": ["compliance", "security"]
+    },
+    {
+      "id": "retrieval-001",
+      "question": "What retriever types are supported?",
+      "expected_answer": "The platform supports BM25 keyword search, vector semantic search, and hybrid retrieval combining both approaches.",
+      "expected_sources": ["api_docs.md"],
+      "forbidden_terms": [],
+      "tags": ["retrieval", "technical"]
+    },
+    {
+      "id": "eval-001",
+      "question": "What metrics does the evaluation harness track?",
+      "expected_answer": "The evaluation harness tracks faithfulness, answer relevance, retrieval hit rate, citation correctness, policy compliance, latency, and cost.",
+      "expected_sources": ["api_docs.md"],
+      "forbidden_terms": [],
+      "tags": ["evaluation", "metrics"]
+    }
+  ]
+}
